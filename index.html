@@ -372,7 +372,7 @@
                 <button type="button" id="mode-collection" aria-pressed="true">Collection</button>
                 <button type="button" id="mode-delivery" aria-pressed="false">Uber Eats delivery</button>
               </div>
-              <p class="fulfil-note" id="fulfil-note"><strong>Collect it yourself:</strong> build your order here, copy it, and bring it with you — we&rsquo;ll cook it fresh and you pay when you collect in Chelmsford.</p>
+              <p class="fulfil-note" id="fulfil-note"><strong>Collect it yourself:</strong> build your order here, send it to us by email, and we&rsquo;ll text you to confirm before we start cooking — you pay cash or card when you collect in Chelmsford.</p>
             </div>
 
             <div class="section-head" style="margin-top:34px;">
@@ -392,17 +392,44 @@
               <div class="row muted" id="delivery-row" hidden><span>Delivery &amp; fees</span><span>Set in the Uber Eats app</span></div>
               <div class="row grand"><span id="grand-label">To pay on collection</span><span id="grand-total">£0.00</span></div>
             </div>
-            <div class="field" id="name-field">
-              <label for="cust-name">Your name (for collection)</label>
-              <input id="cust-name" type="text" autocomplete="name" placeholder="e.g. Alex" />
+            <form id="order-form" action="https://formsubmit.co/mohamadkaifi@gmail.com" method="POST">
+            <input type="hidden" name="_subject" value="New Bunstack collection order" />
+            <input type="hidden" name="_template" value="table" />
+            <input type="hidden" name="_captcha" value="true" />
+            <input type="hidden" name="_next" value="https://bunstack.uk/?sent=1" />
+            <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" />
+            <input type="hidden" name="order" id="order-hidden" value="" />
+            <input type="hidden" name="total" id="total-hidden" value="" />
+            <div class="field collect-only" id="name-field">
+              <label for="cust-name">Your name (for collection) *</label>
+              <input id="cust-name" name="name" type="text" autocomplete="name" placeholder="e.g. Alex" required />
+            </div>
+            <div class="field collect-only" id="phone-field">
+              <label for="cust-phone">Mobile number *</label>
+              <input id="cust-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="e.g. 07700 900123" required />
+              <p style="font-size:0.85rem; color:var(--muted); margin-top:6px;">We&rsquo;ll text this number to confirm your order before we start cooking. No text back, no cooking.</p>
+            </div>
+            <div class="field collect-only" id="collect-field">
+              <label for="collect-time">Collection time *</label>
+              <div style="display:flex; gap:8px;">
+                <select id="collect-day" name="collection_day" style="flex:1; font:inherit; color:var(--ink); background:var(--bg); border:1.5px solid var(--line); border-radius:12px; padding:11px 13px; min-height:46px;">
+                  <option value="Today">Today</option>
+                  <option value="Tomorrow">Tomorrow</option>
+                </select>
+                <select id="collect-time" name="collection_time" style="flex:1; font:inherit; color:var(--ink); background:var(--bg); border:1.5px solid var(--line); border-radius:12px; padding:11px 13px; min-height:46px;">
+                  <option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option selected>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option>
+                </select>
+              </div>
             </div>
             <div class="field">
               <label for="cust-note">Anything we should know? <span style="color:var(--muted); font-weight:500;">(optional)</span></label>
-              <textarea id="cust-note" placeholder="Allergies, extra pickles, no onion…"></textarea>
+              <textarea id="cust-note" name="note" placeholder="Allergies, extra pickles, no onion…"></textarea>
             </div>
-            <button type="button" class="cta-btn" id="cta-btn" disabled>Copy my order</button>
+            <button type="submit" class="cta-btn" id="cta-btn" disabled>Send my order by email</button>
             <p class="cta-note" id="cta-note">Add a burger to get started.</p>
+            <p class="cta-note" id="pay-note">Pay on collection — cash or card. We&rsquo;ll text you to confirm before we cook.</p>
             <div class="copied-msg" id="copied-msg" role="status"></div>
+            </form>
           </aside>
         </div>
       </div>
@@ -418,9 +445,9 @@
           <div class="how-card">
             <h3>Collect it <span class="pill">Chelmsford</span></h3>
             <ol>
-              <li><strong>Build your order</strong> on this page and tap &ldquo;Copy my order&rdquo;.</li>
-              <li><strong>Bring your order with you</strong> — show it at the counter in Chelmsford.</li>
-              <li><strong>We cook it fresh</strong> while you wait, and you pay when you collect.</li>
+              <li><strong>Build your order</strong> on this page, add your name, mobile and collection time, then tap &ldquo;Send my order by email&rdquo;.</li>
+              <li><strong>We&rsquo;ll text you to confirm</strong> — reply YES and we&rsquo;ll start cooking. No text back, no cooking, so fake orders don&rsquo;t cost us food.</li>
+              <li><strong>Collect in Chelmsford</strong> at your time and pay cash or card at the counter.</li>
             </ol>
           </div>
           <div class="how-card">
@@ -559,7 +586,7 @@
         cta.disabled = keys.length === 0;
         document.getElementById("cta-note").textContent = keys.length === 0
           ? "Add a burger to get started."
-          : (mode === "collection" ? "Tap to copy your order, then bring it with you to collect." : "Tap to copy your order, then place it with Bunstack in the Uber Eats app.");
+          : (mode === "collection" ? "Fill in your name, mobile and collection time, then send your order. We will text you to confirm." : "Tap to copy your order, then place it with Bunstack in the Uber Eats app.");
         document.getElementById("copied-msg").classList.remove("show");
       }
 
@@ -568,13 +595,14 @@
         document.getElementById("mode-collection").setAttribute("aria-pressed", mode === "collection" ? "true" : "false");
         document.getElementById("mode-delivery").setAttribute("aria-pressed", mode === "delivery" ? "true" : "false");
         document.getElementById("fulfil-note").innerHTML = mode === "collection"
-          ? "<strong>Collect it yourself:</strong> build your order here, copy it, and bring it with you — we&rsquo;ll cook it fresh and you pay when you collect in Chelmsford."
+          ? "<strong>Collect it yourself:</strong> build your order here, send it to us by email, and we&rsquo;ll text you to confirm before we start cooking — you pay cash or card when you collect in Chelmsford."
           : "<strong>Delivered by Uber Eats:</strong> build your order here to plan it, then place the same order with Bunstack in the Uber Eats app. Delivery fees and times are set in the app.";
         document.getElementById("order-mode-label").textContent = mode === "collection" ? "Collection · Chelmsford" : "Delivery · via Uber Eats";
         document.getElementById("delivery-row").hidden = mode !== "delivery";
         document.getElementById("grand-label").textContent = mode === "collection" ? "To pay on collection" : "Menu total (before Uber Eats fees)";
-        document.getElementById("name-field").style.display = mode === "collection" ? "" : "none";
-        document.getElementById("cta-btn").textContent = mode === "collection" ? "Copy my order" : "Copy my order for Uber Eats";
+        document.querySelectorAll(".collect-only").forEach(function (el) { el.style.display = mode === "collection" ? "" : "none"; });
+        document.getElementById("pay-note").style.display = mode === "collection" ? "" : "none";
+        document.getElementById("cta-btn").textContent = mode === "collection" ? "Send my order by email" : "Copy my order for Uber Eats";
         renderOrder();
       }
 
@@ -582,6 +610,12 @@
         var lines = ["BUNSTACK ORDER (100% HALAL — NO PORK) — " + (mode === "collection" ? "COLLECTION (Chelmsford)" : "UBER EATS DELIVERY")];
         var name = document.getElementById("cust-name").value.trim();
         if (mode === "collection" && name) lines.push("Name: " + name);
+        var phone = document.getElementById("cust-phone").value.trim();
+        if (mode === "collection" && phone) lines.push("Mobile: " + phone);
+        var cday = document.getElementById("collect-day").value;
+        var ctime = document.getElementById("collect-time").value;
+        if (mode === "collection") lines.push("Collection: " + cday + " at " + ctime);
+        if (mode === "collection") lines.push("Pay on collection: cash or card");
         lines.push("--------------------------------");
         Object.keys(cart).forEach(function (key) {
           var isMeal = key.indexOf("__meal") > -1;
@@ -618,7 +652,34 @@
 
       document.getElementById("mode-collection").addEventListener("click", function () { setMode("collection"); });
       document.getElementById("mode-delivery").addEventListener("click", function () { setMode("delivery"); });
-      document.getElementById("cta-btn").addEventListener("click", copyOrder);
+      document.getElementById("order-form").addEventListener("submit", function (e) {
+        if (mode !== "collection") { e.preventDefault(); copyOrder(); return; }
+        var phoneRaw = document.getElementById("cust-phone").value.replace(/[^0-9+]/g, "");
+        var digits = phoneRaw.replace(/^\+44/, "0").replace(/^44/, "0");
+        if (!/^07\d{9}$/.test(digits)) {
+          e.preventDefault();
+          var msg = document.getElementById("copied-msg");
+          msg.textContent = "Please enter a valid UK mobile number starting 07, e.g. 07700 900123 — we need it to text you and confirm your order.";
+          msg.classList.add("show");
+          document.getElementById("cust-phone").focus();
+          return;
+        }
+        if (!document.getElementById("cust-name").value.trim()) {
+          e.preventDefault();
+          var msg2 = document.getElementById("copied-msg");
+          msg2.textContent = "Please add your name so we know whose order it is.";
+          msg2.classList.add("show");
+          return;
+        }
+        document.getElementById("order-hidden").value = orderText();
+        document.getElementById("total-hidden").value = money(cartTotal());
+      });
+      if (new URLSearchParams(window.location.search).get("sent") === "1") {
+        var sentMsg = document.getElementById("copied-msg");
+        sentMsg.textContent = "Order sent — thank you. We will text your mobile to confirm before we start cooking. Pay cash or card when you collect.";
+        sentMsg.classList.add("show");
+        document.getElementById("order-panel").scrollIntoView({ behavior: "smooth" });
+      }
       document.getElementById("order-lines").addEventListener("click", function (e) {
         var inc = e.target.closest("[data-inc]");
         var dec = e.target.closest("[data-dec]");
